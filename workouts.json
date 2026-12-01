@@ -72,7 +72,8 @@
         ]
       }
     ],
-    "Name": "Br\u00F6st workout"
+    "Name": "Br\u00F6st workout",
+    "MemberEmail": ""
   },
   {
     "WorkoutDate": "2026-11-23T09:41:56.175338+01:00",
@@ -117,7 +118,8 @@
         ]
       }
     ],
-    "Name": "Ben workout"
+    "Name": "Ben workout",
+    "MemberEmail": ""
   },
   {
     "WorkoutDate": "2026-11-23T09:42:47.9402054+01:00",
@@ -134,7 +136,8 @@
         ]
       }
     ],
-    "Name": "L\u00F6pning workout"
+    "Name": "L\u00F6pning workout",
+    "MemberEmail": ""
   },
   {
     "WorkoutDate": "2026-11-23T09:43:39.4948966+01:00",
@@ -151,7 +154,8 @@
         ]
       }
     ],
-    "Name": "Cycling workout"
+    "Name": "Cycling workout",
+    "MemberEmail": ""
   },
   {
     "WorkoutDate": "2026-11-23T09:44:29.4961592+01:00",
@@ -168,6 +172,43 @@
         ]
       }
     ],
-    "Name": "Sim workout"
+    "Name": "Sim workout",
+    "MemberEmail": ""
+  },
+  {
+    "WorkoutDate": "2026-12-01T11:26:01.0415704+01:00",
+    "Exercises": [
+      {
+        "Name": "Bench Press",
+        "Sets": [
+          {
+            "Weight": 1,
+            "RepCount": 1,
+            "Km": 0,
+            "Time": 0
+          }
+        ]
+      }
+    ],
+    "Name": "Farres",
+    "MemberEmail": ""
+  },
+  {
+    "WorkoutDate": "2026-12-01T11:39:55.8603196+01:00",
+    "Exercises": [
+      {
+        "Name": "Running",
+        "Sets": [
+          {
+            "Weight": 0,
+            "RepCount": 0,
+            "Km": 1,
+            "Time": 1
+          }
+        ]
+      }
+    ],
+    "Name": "faris",
+    "MemberEmail": "faris.k@live.se"
   }
 ]

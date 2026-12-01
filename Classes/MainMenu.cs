@@ -3,6 +3,7 @@ using System.Threading;
 using System.Security.Cryptography;
 using Spectre.Console;
 using Spectre.Console.Rendering;
+using ValidationResult = FluentValidation.Results.ValidationResult;
 
 namespace GymWorkoutManager.Classes
 {
@@ -13,31 +14,40 @@ namespace GymWorkoutManager.Classes
         public SpectreFunktion spectreFunktion = new SpectreFunktion(); // Kopplar spectre klassen
         public SpectreLogos spectreLogos = new SpectreLogos(); // Spectre bilder
         private Workout? CurrentWorkout { get; set; } // passet som pågår just nu
-        public Logger logger = new Logger(); //kopplar logger 
+        public Logger logger = new Logger(); //kopplar logger
+        public Datastore<Member> MemberStore = new("members.json"); // Sparar medlemmar i Jsonfil
+        private Member? CurrentMember { get; set; } // Medlemmen som är inloggad (null = ingen)
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // 1. HUVUDMENY
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-
+        //----------------------------------------------------------------------------------------------
 
         // Metod för att visa menyn
         public void ShowMainMenu()
         {
+            workoutmenu = new(WorkoutStore);
 
-            workoutmenu = new(WorkoutStore); // Skapar ny workout
-
-            Console.WriteLine(SpectreLogos.LogoStart()); // Spectre Logo
+            Console.WriteLine(SpectreLogos.LogoStart());
             Console.WriteLine("Press ENTER to start");
             Console.ReadLine();
             Console.Clear();
 
-            spectreFunktion.ShowLoadingBar(); // Loading bar
+            spectreFunktion.ShowLoadingBar();
 
-            WorkoutStore.LoadFromJson(); // Hämtar information från Json fil
+            WorkoutStore.LoadFromJson();
+            MemberStore.LoadFromJson(); // Hämtar medlemmar från Json fil
 
             Console.Clear();
 
-            bool menuKeepRunning = true; 
+            // Startmeny: man måste logga in eller registrera sig först
+            bool loggedIn = StartMenu();
+
+            if (!loggedIn)
+            {
+                return; // Användaren valde Exit
+            }
+
+            bool menuKeepRunning = true;
 
             while (menuKeepRunning)
             {
@@ -67,7 +77,8 @@ namespace GymWorkoutManager.Classes
 
                         case "WorkoutLog":
 
-                            workoutmenu.workoutLogMenu();
+                            // Skickar med e-posten så att bara den inloggades pass visas
+                            workoutmenu.workoutLogMenu(CurrentMember?.Email ?? string.Empty);
 
                             break;
 
@@ -94,9 +105,9 @@ namespace GymWorkoutManager.Classes
             Console.WriteLine("You chose to end the program.");
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // 2. NEW WORKOUT
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool NewWorkoutMenu()
         {
@@ -119,7 +130,8 @@ namespace GymWorkoutManager.Classes
 
                         Console.Clear();
 
-                        CurrentWorkout = new Workout();
+                        // Passet kopplas till den inloggade medlemmen via e-posten
+                        CurrentWorkout = new Workout { MemberEmail = CurrentMember?.Email ?? string.Empty };
 
                         bool exitFromStrengthTrainig = StrengthTrainingMenu();
 
@@ -136,7 +148,8 @@ namespace GymWorkoutManager.Classes
 
                         Console.Clear();
 
-                        CurrentWorkout = new Workout();
+                        // Passet kopplas till den inloggade medlemmen via e-posten
+                        CurrentWorkout = new Workout { MemberEmail = CurrentMember?.Email ?? string.Empty };
 
                         bool exitFromCardio = CardioMenu();
 
@@ -162,9 +175,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // 3. STRENGTH TRAINING
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingMenu()
         {
@@ -299,9 +312,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // BRÖST
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingChestMenu()
         {
@@ -342,9 +355,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // RYGG
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingBackMusclesMenu()
         {
@@ -385,9 +398,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // AXLAR
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingShouldersMenu()
         {
@@ -428,9 +441,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // BICEPS
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingBicepsMenu()
         {
@@ -471,9 +484,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // TRICEPS
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingTricepsMenu()
         {
@@ -514,9 +527,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // MAGE
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingAbsMenu()
         {
@@ -557,9 +570,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // BEN
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool StrengthTrainingLegsMenu()
         {
@@ -600,9 +613,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // FRÅGAR EFTER VIKT OCH REPS
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private void RegisterStrengthWorkout(string workoutType)
         {
@@ -651,9 +664,9 @@ namespace GymWorkoutManager.Classes
             Console.ReadKey();
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // 4. CARDIO
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private bool CardioMenu()
         {
@@ -693,9 +706,9 @@ namespace GymWorkoutManager.Classes
             }
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // FRÅGAR EFTER DISTANS OCH TID
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private void RegisterCardioWorkout(string workoutType)
         {
@@ -744,9 +757,9 @@ namespace GymWorkoutManager.Classes
             Console.ReadKey();
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // 5. HJÄLPMETOD
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private void CleanConsole()
         {
@@ -755,9 +768,9 @@ namespace GymWorkoutManager.Classes
             Console.Clear();
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // AVSLUTA OCH SPARA STYRKETRÄNING
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private void EndWorkoutStrength()
         {
@@ -801,9 +814,9 @@ namespace GymWorkoutManager.Classes
             CurrentWorkout = null;
         }
 
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
         // AVSLUTA OCH SPARA CARDIO
-        //--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+        //----------------------------------------------------------------------------------------------
 
         private void EndWorkoutCardio()
         {
@@ -845,6 +858,127 @@ namespace GymWorkoutManager.Classes
             }
 
             CurrentWorkout = null;
+        }
+
+        //----------------------------------------------------------------------------------------------
+        // 6. STARTMENY, REGISTRERA OCH LOGGA IN
+        //----------------------------------------------------------------------------------------------
+
+        // true = inloggad, false = användaren valde Exit
+        private bool StartMenu()
+        {
+            while (true)
+            {
+                Console.Clear();
+
+                Console.WriteLine(SpectreLogos.MenuLogo()); // Loggan visas även i startmenyn
+
+                string choice = AnsiConsole.Prompt(
+                    new SelectionPrompt<string>()
+                        .Title("Welcome to RepRange")
+                        .AddChoices("Log in", "Register", "Exit"));
+
+                switch (choice)
+                {
+                    case "Register":
+                        if (RegisterMember())
+                        {
+                            return true;
+                        }
+                        break;
+
+                    case "Log in":
+                        if (LogIn())
+                        {
+                            return true;
+                        }
+                        break;
+
+                    case "Exit":
+                        return false;
+                }
+            }
+        }
+
+        // Frågar efter uppgifter tills de är giltiga. Returnerar true om medlemmen registrerades
+        private bool RegisterMember()
+        {
+            MemberValidator validator = new MemberValidator();
+            Member member;
+            ValidationResult result;
+
+            do
+            {
+                Console.Clear();
+
+                member = new Member();
+
+                member.FirstName = AnsiConsole.Ask<string>("Enter first name:");
+                member.LastName = AnsiConsole.Ask<string>("Enter last name:");
+                member.Email = AnsiConsole.Ask<string>("Enter email:");
+                member.PhoneNumber = AnsiConsole.Ask<string>("Enter phone number:");
+                member.Age = AnsiConsole.Ask<int>("Enter age:");
+                member.SocialSecurity = AnsiConsole.Ask<string>("Enter social security number (YYMMDD-NNNN):");
+
+                result = validator.Validate(member);
+
+                if (!result.IsValid)
+                {
+                    Console.WriteLine();
+
+                    foreach (var error in result.Errors)
+                    {
+                        AnsiConsole.MarkupLine($"[red] • {Markup.Escape(error.ErrorMessage)}[/]");
+                    }
+
+                    Console.WriteLine();
+                    Console.WriteLine("Press any key to try again...");
+                    Console.ReadKey();
+                }
+
+            } while (!result.IsValid);
+
+            // E-posten används för att logga in, så den måste vara unik
+            bool emailTaken = MemberStore.GetAll()
+                .Any(existing => existing.Email.Equals(member.Email, StringComparison.OrdinalIgnoreCase));
+
+            if (emailTaken)
+            {
+                AnsiConsole.MarkupLine("[red]That email is already registered.[/]");
+                Console.WriteLine("Press any key to continue...");
+                Console.ReadKey();
+                return false;
+            }
+
+            MemberStore.AddItem(member);
+            MemberStore.SaveToJson();
+
+            CurrentMember = member; // Registrerad medlem är också inloggad
+
+            return true;
+        }
+
+        // Hittar medlemmen via e-post. Returnerar true om inloggningen lyckades
+        private bool LogIn()
+        {
+            Console.Clear();
+
+            string email = AnsiConsole.Ask<string>("Enter your email:");
+
+            Member? foundMember = MemberStore.GetAll()
+                .FirstOrDefault(member => member.Email.Equals(email, StringComparison.OrdinalIgnoreCase));
+
+            if (foundMember == null)
+            {
+                AnsiConsole.MarkupLine("[red]No member found with that email.[/]");
+                Console.WriteLine("Press any key to continue...");
+                Console.ReadKey();
+                return false;
+            }
+
+            CurrentMember = foundMember;
+
+            return true;
         }
     }
 }

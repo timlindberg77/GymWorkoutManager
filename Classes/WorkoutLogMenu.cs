@@ -18,7 +18,7 @@ namespace GymWorkoutManager.Classes
             workoutStore = store;
         }
 
-        public bool workoutLogMenu()
+        public bool workoutLogMenu(string memberEmail)
         {
             while (true)
             {
@@ -26,8 +26,10 @@ namespace GymWorkoutManager.Classes
 
                 Console.WriteLine(SpectreLogos.WorkoutLogMenyLogo());
 
-                // Hämta alla workouts
-                var workouts = workoutStore.GetAll();
+                // Hämta bara den inloggade medlemmens workouts
+                var workouts = workoutStore.GetAll()
+                    .Where(workout => string.Equals(workout.MemberEmail, memberEmail, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
 
                 // Om det inte finns några workouts
                 if (workouts.Count == 0)
@@ -58,17 +60,17 @@ namespace GymWorkoutManager.Classes
 
                 // Vad vill användaren göra?
                 string choice = AnsiConsole.Prompt(
-                new SelectionPrompt<string>()
-                    .Title(
-                        $"Selected workout: [yellow]{selectedWorkout.Name} - {selectedWorkout.WorkoutDate:yyyy-MM-dd HH:mm}[/]"
-                    )
-                    .AddChoices(
-                        "Update workout",
-                        "Delete workout",
-                        "Back",
-                        "Exit"
-                    )
-            );
+                    new SelectionPrompt<string>()
+                        .Title(
+                            $"Selected workout: [yellow]{selectedWorkout.Name} - {selectedWorkout.WorkoutDate:yyyy-MM-dd HH:mm}[/]"
+                        )
+                        .AddChoices(
+                            "Update workout",
+                            "Delete workout",
+                            "Back",
+                            "Exit"
+                        )
+                );
 
                 switch (choice)
                 {

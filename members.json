@@ -1,0 +1,38 @@
+[
+  {
+    "FirstName": "Faris",
+    "LastName": "Karaduz",
+    "Email": "Durerrive.d@outlook.com",
+    "PhoneNumber": "0769493566",
+    "Age": 24,
+    "SocialSecurity": "0206019119",
+    "Workouts": []
+  },
+  {
+    "FirstName": "max",
+    "LastName": "rosvall",
+    "Email": "max.r@live.se",
+    "PhoneNumber": "0769493566",
+    "Age": 24,
+    "SocialSecurity": "0206019999",
+    "Workouts": []
+  },
+  {
+    "FirstName": "Faris",
+    "LastName": "Karaduz",
+    "Email": "faris.k@live.se",
+    "PhoneNumber": "0769493566",
+    "Age": 24,
+    "SocialSecurity": "0206019119",
+    "Workouts": []
+  },
+  {
+    "FirstName": "Tim",
+    "LastName": "lindberg",
+    "Email": "tim.t@live.se",
+    "PhoneNumber": "0769337699",
+    "Age": 17,
+    "SocialSecurity": "061206-6767",
+    "Workouts": []
+  }
+]
